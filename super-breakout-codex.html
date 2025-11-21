@@ -72,21 +72,6 @@ body {
   display: block;
 }
 
-.controls {
-  position: fixed;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 8px 14px;
-  background: rgba(15, 24, 45, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  color: rgba(214, 232, 255, 0.8);
-  font-size: 12px;
-  backdrop-filter: blur(12px);
-}
-
 .mobile-buttons {
   display: none;
   position: fixed;
@@ -121,7 +106,6 @@ body {
 
 @media (pointer: coarse), (max-width: 768px) {
   .mobile-buttons { display: flex; }
-  .controls { bottom: 8px; font-size: 10px; padding: 6px 10px; }
 }
 
 .pulse {
@@ -149,7 +133,6 @@ body {
     <button class="mobile-btn" id="serveBtn">Serve</button>
     <button class="mobile-btn" id="phaseBtn">Phase</button>
   </div>
-  <div class="controls">Drag to move | Tap buttons or Space/Shift</div>
   <script>
 const canvas = document.getElementById('arena');
 const ctx = canvas.getContext('2d');
@@ -444,12 +427,11 @@ class AnomalyManager {
     }
   }
   splitBall(ball) {
-    for (let i = 0; i < 2; i++) {
-      const clone = new Ball(ball.x, ball.y, 360, true);
-      clone.vx = ball.vx * (i === 0 ? 1 : -1) * 0.9;
-      clone.vy = ball.vy * 0.9;
-      balls.push(clone);
-    }
+    if (balls.length >= 4) return; // Limit max balls
+    const clone = new Ball(ball.x, ball.y, 360, true);
+    clone.vx = -ball.vx * 0.9;
+    clone.vy = ball.vy * 0.9;
+    balls.push(clone);
     this.trigger('Photon prism', 3);
   }
   resonanceChain(hitBrick) {

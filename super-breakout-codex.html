@@ -87,6 +87,43 @@ body {
   backdrop-filter: blur(12px);
 }
 
+.mobile-buttons {
+  display: none;
+  position: fixed;
+  bottom: 60px;
+  left: 0;
+  right: 0;
+  justify-content: center;
+  gap: 20px;
+  pointer-events: none;
+}
+
+.mobile-btn {
+  pointer-events: auto;
+  padding: 16px 28px;
+  background: rgba(15, 24, 45, 0.6);
+  border: 2px solid rgba(99, 242, 255, 0.4);
+  border-radius: 16px;
+  color: #63f2ff;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  backdrop-filter: blur(12px);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mobile-btn:active {
+  background: rgba(99, 242, 255, 0.3);
+  border-color: #63f2ff;
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .mobile-buttons { display: flex; }
+  .controls { bottom: 8px; font-size: 10px; padding: 6px 10px; }
+}
+
 .pulse {
   animation: pulse 2s ease-in-out infinite;
 }
@@ -108,7 +145,11 @@ body {
     </div>
   </div>
   <canvas id="arena"></canvas>
-  <div class="controls">Keyboard: ← → | Mouse / Touch to glide | Space to serve | Shift for phase cloak</div>
+  <div class="mobile-buttons">
+    <button class="mobile-btn" id="serveBtn">Serve</button>
+    <button class="mobile-btn" id="phaseBtn">Phase</button>
+  </div>
+  <div class="controls">Drag to move | Tap buttons or Space/Shift</div>
   <script>
 const canvas = document.getElementById('arena');
 const ctx = canvas.getContext('2d');
@@ -566,8 +607,10 @@ function render() {
 
   if (serving) {
     ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.font = '12px Inter';
-    ctx.fillText('Press Space to serve', paddle.x - 60, paddle.y - 24);
+    ctx.font = '14px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText('Tap SERVE or press Space', paddle.x, paddle.y - 24);
+    ctx.textAlign = 'left';
   }
 }
 
@@ -609,6 +652,17 @@ setInterval(() => {
 window.addEventListener('pointerdown', () => {
   if (audioCtx.state === 'suspended') audioCtx.resume();
 });
+
+// Mobile button handlers
+document.getElementById('serveBtn').addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (serving) { serving = false; balls[0].vy = -480; }
+}, { passive: false });
+
+document.getElementById('phaseBtn').addEventListener('touchstart', e => {
+  e.preventDefault();
+  paddle.triggerPhase();
+}, { passive: false });
   </script>
 </body>
 </html>
